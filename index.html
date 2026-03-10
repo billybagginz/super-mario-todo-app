@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Mario To-Do Quest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(to bottom, #5C94FC 0%, #5C94FC 70%, #00A800 70%, #00A800 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Decorative clouds */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.9;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .cloud:before, .cloud:after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+        }
+
+        .cloud1 {
+            width: 80px;
+            height: 30px;
+            top: 50px;
+            left: 10%;
+        }
+
+        .cloud1:before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 10px;
+        }
+
+        .cloud1:after {
+            width: 50px;
+            height: 35px;
+            top: -15px;
+            right: 10px;
+        }
+
+        .cloud2 {
+            width: 100px;
+            height: 35px;
+            top: 120px;
+            right: 15%;
+            animation-delay: -5s;
+        }
+
+        .cloud2:before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 15px;
+        }
+
+        .cloud2:after {
+            width: 60px;
+            height: 40px;
+            top: -20px;
+            right: 15px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: #C84C0C;
+            border: 4px solid #000;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 0 #000;
+            position: relative;
+        }
+
+        .header h1 {
+            color: #FFD700;
+            font-size: 18px;
+            text-shadow: 3px 3px 0 #000;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .coin-counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 16px;
+            color: #FFF;
+            margin-top: 15px;
+        }
+
+        .coin-icon {
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 30% 30%, #FFD700, #FFA500);
+            border-radius: 50%;
+            border: 3px solid #000;
+            display: inline-block;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(0.3); }
+        }
+
+        .input-section {
+            background: #00A800;
+            border: 4px solid #000;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 0 #000;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #taskInput {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border: 4px solid #000;
+            background: #FFF;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            box-shadow: inset 4px 4px 0 rgba(0,0,0,0.2);
+        }
+
+        #taskInput:focus {
+            outline: none;
+            background: #FFFACD;
+        }
+
+        .add-btn {
+            padding: 15px 25px;
+            background: #E52521;
+            color: #FFF;
+            border: 4px solid #000;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8B0000;
+            transition: all 0.1s;
+        }
+
+        .add-btn:hover {
+            background: #FF4444;
+        }
+
+        .add-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #8B0000;
+        }
+
+        .task-list {
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            background: #C84C0C;
+            border: 4px solid #000;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 0 #000;
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+            cursor: move;
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:active {
+            cursor: grabbing;
+        }
+
+        .task-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.95) rotate(2deg);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .task-item.drag-over {
+            border-top: 6px solid #FFD700;
+            margin-top: 20px;
+        }
+
+        .task-item.drag-over-bottom {
+            border-bottom: 6px solid #FFD700;
+            margin-bottom: 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            background: #8B4513;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .drag-handle {
+            font-size: 16px;
+            color: #FFD700;
+            cursor: grab;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .checkbox-wrapper {
+            position: relative;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox {
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            opacity: 0;
+            position: absolute;
+            z-index: 2;
+        }
+
+        .checkbox-custom {
+            width: 30px;
+            height: 30px;
+            background: #FFD700;
+            border: 3px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .task-checkbox:checked + .checkbox-custom {
+            background: #00A800;
+        }
+
+        .task-checkbox:checked + .checkbox-custom:before {
+            content: '✓';
+            color: #FFF;
+            font-weight: bold;
+        }
+
+        .task-text {
+            flex: 1;
+            color: #FFF;
+            font-size: 10px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .delete-btn {
+            padding: 10px 15px;
+            background: #2ECC40;
+            color: #FFF;
+            border: 3px solid #000;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #006400;
+            transition: all 0.1s;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover {
+            background: #3DFF50;
+        }
+
+        .delete-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #006400;
+        }
+
+        .progress-section {
+            background: #FFD700;
+            border: 4px solid #000;
+            padding: 20px;
+            box-shadow: 0 8px 0 #000;
+        }
+
+        .progress-label {
+            color: #000;
+            font-size: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #FFF;
+            border: 3px solid #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                #E52521,
+                #E52521 10px,
+                #FFD700 10px,
+                #FFD700 20px
+            );
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: #FFD700;
+            border: 6px solid #000;
+            padding: 40px;
+            font-size: 24px;
+            color: #E52521;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 0 9999px rgba(0,0,0,0.8);
+            animation: levelUpAnim 2s ease-out forwards;
+        }
+
+        @keyframes levelUpAnim {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+            50% { transform: translate(-50%, -50%) scale(1.2) rotate(5deg); }
+            70% { transform: translate(-50%, -50%) scale(0.9) rotate(-5deg); }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+        }
+
+        .coin-animation {
+            position: fixed;
+            font-size: 30px;
+            pointer-events: none;
+            animation: coinFloat 1s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes coinFloat {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #FFF;
+            font-size: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 4px solid #000;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 14px;
+            }
+
+            .coin-counter {
+                font-size: 12px;
+            }
+
+            .task-text {
+                font-size: 8px;
+            }
+
+            .add-btn, .delete-btn {
+                font-size: 8px;
+                padding: 10px 15px;
+            }
+
+            #taskInput {
+                font-size: 8px;
+            }
+
+            .drag-handle {
+                font-size: 12px;
+            }
+        }
+    </style>
+  
+  
+  <script type="application/ld+json">
+{
+  "@context": "urn:goose.ai:schema",
+  "@type": "GooseApp",
+  "name": "mario-todo-quest",
+  "description": "A Super Mario themed to-do app with drag-and-drop task reordering, coin rewards, and level-up animations.",
+  "width": 800,
+  "height": 900,
+  "resizable": true,
+  "mcpServers": [
+    "apps"
+  ]
+}
+  </script>
+  <script type="application/x-goose-prd">
+# Super Mario Themed To-Do App
+
+## Overview
+Create a fun, interactive to-do list application with a Super Mario Bros theme that makes task management feel like a game. Users can add, complete, delete, and reorder tasks with drag-and-drop functionality.
+
+## Core Features
+1. **Add Tasks**: Input field styled like a Mario pipe or question block to add new to-dos
+2. **Complete Tasks**: Check off tasks and earn coins with a satisfying animation
+3. **Delete Tasks**: Remove tasks with a Mario-style effect
+4. **Reorder Tasks**: Drag and drop tasks to rearrange them in any order
+5. **Coin Counter**: Track total coins earned from completing tasks (1 coin per task)
+6. **Power-Up Progress**: Visual progress indicator showing how many tasks completed
+
+## Drag and Drop Functionality
+- **Draggable Tasks**: All tasks can be dragged by clicking and holding anywhere on the task item
+- **Visual Drag Handle**: A grip icon (⣿) on the left side indicates tasks are draggable
+- **Drag Feedback**: 
+  - Dragged item becomes semi-transparent (50% opacity) and slightly scaled down
+  - Cursor changes to "grabbing" during drag
+  - Item has enhanced shadow effect while dragging
+- **Drop Indicator**: 
+  - Golden border appears above or below target task to show where item will be dropped
+  - Indicator position changes based on cursor position (top or bottom half of target)
+- **Persistence**: Reordered task list is saved to local storage and persists between sessions
+
+## Design Theme
+- **Color Palette**: 
+  - Bright blue sky background (#5C94FC)
+  - Green pipes and grass (#00A800)
+  - Red and yellow accents (Mario colors)
+  - Brown blocks (#C84C0C)
+  - Gold drop indicators (#FFD700)
+  
+- **Visual Elements**:
+  - Pixel art style fonts (Press Start 2P)
+  - Question mark blocks for UI elements
+  - Coin icons that animate when tasks are completed
+  - Mario mushroom or star power-ups as decorative elements
+  - Brick block patterns for task items
+  - Pixel art clouds and bushes as background decorations
+  - Drag handle with grip pattern
+
+- **Interactions**:
+  - Coin flip animation when completing tasks
+  - "Ding" sound effect feeling (visual feedback)
+  - Tasks slide in like Mario running
+  - Completed tasks get a checkered flag or star
+  - Delete button styled as a Koopa shell or fire flower
+  - Smooth drag and drop with visual feedback
+  - Golden border indicators for drop zones
+
+## Layout
+- Header with "Super Mario To-Do Quest" title and coin counter
+- Input section with pipe-styled input and "GO!" button
+- Task list with brick-block styled task items
+- Each task shows: drag handle, checkbox (coin block), task text, delete button (shell)
+- Footer with power-up progress bar
+
+## Special Features
+- Every 5 tasks completed shows a special "Level Up!" message
+- Confetti or star animation on milestones
+- Local storage to persist tasks, coins, completion count, and task order between sessions
+- Drag and drop reordering with smooth animations and clear visual feedback
+
+## Technical Requirements
+- Pure HTML/CSS/JavaScript (no external dependencies except fonts)
+- Responsive design
+- Smooth animations
+- Local storage for data persistence
+- Clean, maintainable code
+- HTML5 Drag and Drop API implementation
+- Touch-friendly interactions
+  </script>
+</head>
+<body>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>SUPER MARIO TO-DO QUEST</h1>
+            <div class="coin-counter">
+                <span class="coin-icon"></span>
+                <span>×</span>
+                <span id="coinCount">0</span>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-wrapper">
+                <input type="text" id="taskInput" placeholder="Enter your quest..." maxlength="100">
+                <button class="add-btn" onclick="addTask()">GO!</button>
+            </div>
+        </div>
+
+        <div class="task-list" id="taskList">
+            <div class="empty-state">
+                No quests yet! Add one to start your adventure!
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-label">POWER-UP PROGRESS: <span id="progressText">0/5</span></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let coins = 0;
+        let completedCount = 0;
+        let draggedElement = null;
+        let draggedTaskId = null;
+
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('marioTodoData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                tasks = data.tasks || [];
+                coins = data.coins || 0;
+                completedCount = data.completedCount || 0;
+                updateUI();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            const data = {
+                tasks: tasks,
+                coins: coins,
+                completedCount: completedCount
+            };
+            localStorage.setItem('marioTodoData', JSON.stringify(data));
+        }
+
+        // Add new task
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const taskText = input.value.trim();
+
+            if (taskText === '') {
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                completed: false
+            };
+
+            tasks.push(task);
+            input.value = '';
+            saveData();
+            updateUI();
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const wasCompleted = task.completed;
+            task.completed = !task.completed;
+
+            if (task.completed && !wasCompleted) {
+                // Task just completed
+                coins++;
+                completedCount++;
+                createCoinAnimation(event);
+                
+                // Check for level up (every 5 tasks)
+                if (completedCount % 5 === 0) {
+                    showLevelUp();
+                }
+            } else if (!task.completed && wasCompleted) {
+                // Task uncompleted
+                coins = Math.max(0, coins - 1);
+                completedCount = Math.max(0, completedCount - 1);
+            }
+
+            saveData();
+            updateUI();
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex === -1) return;
+
+            const task = tasks[taskIndex];
+            
+            // If deleting a completed task, adjust coins and count
+            if (task.completed) {
+                coins = Math.max(0, coins - 1);
+                completedCount = Math.max(0, completedCount - 1);
+            }
+
+            tasks.splice(taskIndex, 1);
+            saveData();
+            updateUI();
+        }
+
+        // Create coin animation
+        function createCoinAnimation(event) {
+            const coin = document.createElement('div');
+            coin.className = 'coin-animation';
+            coin.textContent = '🪙';
+            coin.style.left = event.clientX + 'px';
+            coin.style.top = event.clientY + 'px';
+            document.body.appendChild(coin);
+
+            setTimeout(() => {
+                coin.remove();
+            }, 1000);
+        }
+
+        // Show level up message
+        function showLevelUp() {
+            const levelUp = document.createElement('div');
+            levelUp.className = 'level-up';
+            levelUp.innerHTML = `LEVEL UP!<br>⭐`;
+            document.body.appendChild(levelUp);
+
+            setTimeout(() => {
+                levelUp.remove();
+            }, 2000);
+        }
+
+        // Drag and drop functions
+        function handleDragStart(e, taskId) {
+            draggedElement = e.currentTarget;
+            draggedTaskId = taskId;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.currentTarget.innerHTML);
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            
+            const taskItem = e.currentTarget;
+            if (taskItem === draggedElement) {
+                return false;
+            }
+
+            // Remove previous drag-over classes
+            document.querySelectorAll('.drag-over, .drag-over-bottom').forEach(el => {
+                el.classList.remove('drag-over', 'drag-over-bottom');
+            });
+
+            // Determine if we should show indicator above or below
+            const rect = taskItem.getBoundingClientRect();
+            const midpoint = rect.top + rect.height / 2;
+            
+            if (e.clientY < midpoint) {
+                taskItem.classList.add('drag-over');
+            } else {
+                taskItem.classList.add('drag-over-bottom');
+            }
+
+            return false;
+        }
+
+        function handleDragEnter(e) {
+            // Visual feedback handled in dragover
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over', 'drag-over-bottom');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+
+            const dropTarget = e.currentTarget;
+            
+            if (draggedElement !== dropTarget) {
+                // Get the task IDs
+                const draggedTaskIdNum = draggedTaskId;
+                const dropTaskId = parseInt(dropTarget.getAttribute('data-task-id'));
+
+                // Find indices
+                const draggedIndex = tasks.findIndex(t => t.id === draggedTaskIdNum);
+                const dropIndex = tasks.findIndex(t => t.id === dropTaskId);
+
+                if (draggedIndex !== -1 && dropIndex !== -1) {
+                    // Determine if dropping above or below
+                    const rect = dropTarget.getBoundingClientRect();
+                    const midpoint = rect.top + rect.height / 2;
+                    const insertBefore = e.clientY < midpoint;
+
+                    // Remove the dragged task
+                    const [draggedTask] = tasks.splice(draggedIndex, 1);
+
+                    // Calculate new index
+                    let newIndex = tasks.findIndex(t => t.id === dropTaskId);
+                    if (!insertBefore) {
+                        newIndex++;
+                    }
+
+                    // Insert at new position
+                    tasks.splice(newIndex, 0, draggedTask);
+
+                    saveData();
+                    updateUI();
+                }
+            }
+
+            return false;
+        }
+
+        function handleDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            
+            // Remove all drag-over indicators
+            document.querySelectorAll('.drag-over, .drag-over-bottom').forEach(el => {
+                el.classList.remove('drag-over', 'drag-over-bottom');
+            });
+
+            draggedElement = null;
+            draggedTaskId = null;
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update coin counter
+            document.getElementById('coinCount').textContent = coins;
+
+            // Update progress bar
+            const progressInCycle = completedCount % 5;
+            const progressPercent = (progressInCycle / 5) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+            document.getElementById('progressText').textContent = `${progressInCycle}/5`;
+
+            // Update task list
+            const taskList = document.getElementById('taskList');
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<div class="empty-state">No quests yet! Add one to start your adventure!</div>';
+                return;
+            }
+
+            taskList.innerHTML = tasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}" 
+                     draggable="true" 
+                     data-task-id="${task.id}"
+                     ondragstart="handleDragStart(event, ${task.id})"
+                     ondragover="handleDragOver(event)"
+                     ondragenter="handleDragEnter(event)"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event)"
+                     ondragend="handleDragEnd(event)">
+                    <div class="drag-handle">⣿</div>
+                    <div class="checkbox-wrapper">
+                        <input 
+                            type="checkbox" 
+                            class="task-checkbox" 
+                            ${task.completed ? 'checked' : ''} 
+                            onchange="toggleTask(${task.id})"
+                        >
+                        <div class="checkbox-custom">${task.completed ? '' : '?'}</div>
+                    </div>
+                    <div class="task-text">${escapeHtml(task.text)}</div>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">🐢</button>
+                </div>
+            `).join('');
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Handle Enter key in input
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Initialize app
+        loadData();
+    </script>
+</body>
+</html>
